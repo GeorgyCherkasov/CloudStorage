@@ -1,50 +1,94 @@
-import { FC, useRef } from "react";
+import { FC } from "react";
 import { subProps } from "@/components/disk/fileList/FileGeneric";
-import {
-  ExternalLink,
-  File as FileIcon,
-  Folder,
-  LockKeyholeOpen,
-} from "lucide-react";
+import { File as FileIcon, Folder, LockKeyholeOpen, Trash2 } from "lucide-react";
 import DefaultButton from "@/components/ui/button/DefaultButton";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import ActionsDropdown from "@/components/disk/fileList/actions/ActionsDropdown";
-import { uiStrings } from "@/utils/translate";
+import { useAppDispatch } from "@/hooks/redux-ts";
+import { deleteFile } from "@/actions/file";
 
 const FilePlateStyled: FC<subProps> = ({ file, clickHandler }) => {
-  const ref = useRef<HTMLDivElement>(null);
+  const dispatch = useAppDispatch();
+
+  const handleDelete = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (window.confirm(`Удалить "${file.name}"?`)) {
+      dispatch(deleteFile(file));
+    }
+  };
+
   return (
     <Card
-      className="outline-0 group rounded-[10px] border-0 m-1.5 bg-[]
-                  bg-gradient-to-b
-                  from-[#26262694] 0%
-                  via-[#61616160] 53%
-                  to-[#262626a1] 100%">
+      className="
+        w-[212px] h-[280px] overflow-hidden rounded-2xl
+        bg-[#282A36] border border-[#44475A]
+        transition-all duration-300 cursor-pointer
+        hover:border-[#6272A4] hover:shadow-xl hover:shadow-[#6272A4]/20
+        hover:-translate-y-1
+      "
+    >
       <CardContent
-        className="w-[200px] h-[200px] flex-col flex items-center text-center justify-center
-                  hover:cursor-pointer p-0"
-        onClick={clickHandler}>
+        className="p-6 flex flex-col items-center text-center h-[210px] pt-8"
+        onClick={clickHandler}
+      >
         {file.type === "Folder" ? (
-          <Folder size={80} color="#A5D9E3" className="file-plate__icon" />
+          <Folder
+            size={76}
+            className="mb-4 text-[#BD93F9] transition-colors group-hover:text-[#FF79C6]"
+          />
         ) : (
-          <FileIcon size={80} color="#A5D9E3" className="file-plate__icon" />
+          <FileIcon
+            size={76}
+            className="mb-4 text-[#BD93F9] transition-colors group-hover:text-[#FF79C6]"
+          />
         )}
-        <span className="line-clamp-2 h-[5ex] leading-snug">{file.name}</span>
+        <span className="font-semibold text-[#F8F8F2] text-sm leading-snug line-clamp-2 px-2 min-h-[3rem]">
+          {file.name}
+        </span>
       </CardContent>
 
-      <CardFooter className="h-10 flex items-center p-0 pb-2">
-        <div ref={ref} className="hidden group-hover:block ml-auto">
+      <CardFooter className="px-4 py-2 border-t border-[#44475A] flex justify-center">
+        <div className="flex items-center gap-6 -mt-1">
+          <DefaultButton
+            text=""
+            onClick={handleDelete}
+            className="
+              p-3 rounded-xl bg-[#FF5555]/20 hover:bg-[#FF5555]/40
+              text-[#FF5555] hover:text-white
+              transition-all duration-200 shadow-sm hover:shadow-md hover:shadow-[#FF5555]/30
+            "
+            title="Удалить"
+          >
+            <Trash2 size={20} />
+          </DefaultButton>
+
           {file.type !== "Folder" ? (
-            <DefaultButton text={uiStrings.decrypt} onClick={clickHandler}>
-              <LockKeyholeOpen color="#A5D9E3" />
+            <DefaultButton
+              text=""
+              onClick={clickHandler}
+              className="
+                p-3 rounded-xl bg-[#50FA7B]/20 hover:bg-[#50FA7B]/40
+                text-[#50FA7B] hover:text-white
+                transition-all duration-200 shadow-sm hover:shadow-md hover:shadow-[#50FA7B]/30
+              "
+              title="Расшифровать"
+            >
+              <LockKeyholeOpen size={20} />
             </DefaultButton>
           ) : (
-            <DefaultButton text={uiStrings.open} onClick={clickHandler}>
-              <ExternalLink color="#A5D9E3" />
+            <DefaultButton
+              text=""
+              onClick={clickHandler}
+              className="
+                p-3 rounded-xl bg-[#50FA7B]/20 hover:bg-[#50FA7B]/40
+                text-[#50FA7B] hover:text-white
+                transition-all duration-200 shadow-sm hover:shadow-md hover:shadow-[#50FA7B]/30
+              "
+              title="Открыть"
+            >
+              <LockKeyholeOpen size={20} />
             </DefaultButton>
           )}
         </div>
-        <ActionsDropdown refProp={ref} file={file} className="ml-auto" />
       </CardFooter>
     </Card>
   );

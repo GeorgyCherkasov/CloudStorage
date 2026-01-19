@@ -20,25 +20,23 @@ export const StyledSelect = styled.select`
   user-select: none;
 
   &:hover {
-    background-color: #575757; /* Darker shade on hover */
+    background-color: #575757;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
   }
 
   &:disabled {
-    background-color: #666; /* Disabled state in dark mode */
-    color: #999; /* Lighter text for disabled state */
+    background-color: #666;
+    color: #999;
     cursor: not-allowed;
   }
 
   option {
-    background-color: #434343; /* Match the select box */
-    color: #fff; /* Option text color */
+    background-color: #434343;
+    color: #fff;
   }
 
-  /* Disabled options */
-
   option:disabled {
-    background-color: #444; /* Darker background for disabled options */
-    color: #999; /* Lighter color for disabled options */
+    background-color: #444;
+    color: #999;
   }
 `;

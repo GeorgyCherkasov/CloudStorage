@@ -1,52 +1,64 @@
 import { FC } from "react";
-import {
-  ExternalLink,
-  File as FileIcon,
-  Folder,
-  LockKeyholeOpen,
-} from "lucide-react";
+import { ExternalLink, File as FileIcon, Folder, LockKeyholeOpen } from "lucide-react";
 import sizeFormat from "@/utils/sizeFormat";
 import { subProps } from "@/components/disk/fileList/FileGeneric";
-import ActionsDropdown from "@/components/disk/fileList/actions/ActionsDropdown";
 import SlimButton from "@/components/ui/button/SlimButton";
 import { uiStrings } from "@/utils/translate";
 
 const FileListStyled: FC<subProps> = ({ file, clickHandler }) => {
   return (
     <div
-      className="flex sm:grid sm:grid-cols-[1fr_4fr_repeat(2,1fr)_2fr_1fr] items-center rounded-[10px] transition-all
-                  duration-200 my-2.5 cursor-pointer
-                  bg-gradient-to-r
-                  from-[#26262694] 0%
-                  via-[#61616160] 53%
-                  to-[#262626a1] 100%"
-      onClick={clickHandler}>
-      {file.type === "Folder" ? (
-        <Folder size={40} color="#A5D9E3" />
-      ) : (
-        <FileIcon size={40} color="#A5D9E3" />
-      )}
-      <span className="select-none col-start-2">{file.name}</span>
-      <span className="select-none justify-self-center text-center col-start-3 hidden sm:block">
+      className="
+        grid grid-cols-[48px_1fr_auto_auto_auto_48px] sm:grid-cols-[56px_3fr_repeat(3,auto)_56px]
+        gap-x-4 items-center px-4 py-3 rounded-xl transition-all duration-200 my-1.5
+        cursor-pointer bg-[#282A36] hover:bg-[#44475A]/70 border border-[#44475A]
+        hover:border-[#6272A4]/60 hover:shadow-md hover:shadow-[#6272A4]/20 group
+      "
+      onClick={clickHandler}
+    >
+      <div className="flex justify-center p-1">
+        {file.type === "Folder" ? (
+          <Folder
+            size={38}
+            className="text-[#BD93F9] group-hover:text-[#FF79C6] transition-colors"
+          />
+        ) : (
+          <FileIcon
+            size={38}
+            className="text-[#BD93F9] group-hover:text-[#FF79C6] transition-colors"
+          />
+        )}
+      </div>
+
+      <span className="font-medium text-[#F8F8F2] truncate pr-3 text-sm leading-5">
+        {file.name}
+      </span>
+
+      <span className="text-xs text-[#6272A4] hidden sm:block text-center font-mono">
         {file.date.slice(0, 10)}
       </span>
-      <span className="select-none justify-self-center text-center col-start-4 hidden sm:block">
+
+      <span className="text-xs text-[#6272A4] hidden sm:block text-center font-mono">
         {sizeFormat(file.size)}
       </span>
-      <SlimButton
-        text={`${file.type === "Folder" ? uiStrings.open : uiStrings.decrypt}`}
-        onClick={clickHandler}
-        className="col-start-5 ml-4 sm:ml-0">
-        {file.type === "Folder" ? (
-          <ExternalLink color="#A5D9E3" />
-        ) : (
-          <LockKeyholeOpen color="#A5D9E3" />
-        )}
-      </SlimButton>
-      <ActionsDropdown
-        file={file}
-        className="col-start-6 justify-self-center"
-      />
+
+      <div className="hidden sm:flex justify-center">
+        <SlimButton
+          text={file.type === "Folder" ? uiStrings.open : uiStrings.decrypt}
+          onClick={clickHandler}
+          className="
+            text-[#50FA7B] hover:text-[#50FA7B]/90 hover:bg-[#44475A]/60
+            px-3 py-1.5 text-xs font-medium border border-[#44475A]/70
+            transition-all duration-150 rounded-lg
+          "
+        >
+          {file.type === "Folder" ? (
+            <ExternalLink size={18} />
+          ) : (
+            <LockKeyholeOpen size={18} />
+          )}
+        </SlimButton>
+      </div>
     </div>
   );
 };

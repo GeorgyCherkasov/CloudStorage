@@ -1,69 +1,81 @@
-const createKey = (key: string) => {
-  // Convert the key string into a CryptoKey using the Web Crypto API
+const deriveKey = async (password: string, salt: Uint8Array): Promise<CryptoKey> => {
   const encoder = new TextEncoder();
-  const keyBuffer = encoder.encode(key.slice(0, 16).padEnd(16, "\0"));
-  return crypto.subtle.importKey(
+  const keyMaterial = await crypto.subtle.importKey(
     "raw",
-    keyBuffer,
-    { name: "AES-CBC", length: 128 }, // AES with 128-bit key length (you can also use 256 or 192)
+    encoder.encode(password),
+    "PBKDF2",
     false,
-    ["decrypt", "encrypt"],
+    ["deriveBits", "deriveKey"]
+  );
+  return crypto.subtle.deriveKey(
+    {
+      name: "PBKDF2",
+      salt: salt,
+      iterations: 100000,
+      hash: "SHA-256",
+    },
+    keyMaterial,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt", "decrypt"]
   );
 };
 
 export const encryptData = async (
   data: ArrayBuffer,
-  key: string,
-): Promise<{
-  ciphertext: ArrayBuffer;
-  iv: Uint8Array;
-}> => {
+  password: string
+): Promise<{ ciphertext: ArrayBuffer; iv: Uint8Array }> => {
   try {
-    const cryptoKey = await createKey(key);
+    const salt = crypto.getRandomValues(new Uint8Array(16));
 
-    // Generate a random 16-byte IV for AES-CBC (16 bytes = 128 bits)
-    const iv = new Uint8Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]); // AES-CBC requires a 16-byte IV
+    const cryptoKey = await deriveKey(password, salt);
 
-    // Encrypt the data using AES-CBC
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+
     const ciphertext = await crypto.subtle.encrypt(
-      { name: "AES-CBC", iv: iv },
+      {
+        name: "AES-GCM",
+        iv: iv,
+      },
       cryptoKey,
-      data,
+      data
     );
 
-    // The Web Crypto API returns an ArrayBuffer for the ciphertext
-    return {
-      ciphertext: ciphertext,
-      iv: iv, // The IV used for encryption
-    };
+    const combined = new Uint8Array(salt.byteLength + iv.byteLength + ciphertext.byteLength);
+    combined.set(salt, 0);
+    combined.set(iv, salt.byteLength);
+    combined.set(new Uint8Array(ciphertext), salt.byteLength + iv.byteLength);
+
+    return { ciphertext: combined.buffer, iv: iv };
   } catch (error) {
-    console.error("Error during AES-CBC encryption:", error);
+    console.error("Error during AES-GCM encryption:", error);
     throw new Error("Encryption failed");
   }
 };
+
 export const decryptData = async (
   data: ArrayBuffer,
-  key: string,
+  password: string
 ): Promise<{ data: ArrayBuffer }> => {
   try {
-    const cryptoKey = await createKey(key);
+    const salt = new Uint8Array(data.slice(0, 16));
+    const iv = new Uint8Array(data.slice(16, 28));
+    const ciphertext = data.slice(28);
 
-    // Decrypt the data using AES-CBC
+    const cryptoKey = await deriveKey(password, salt);
+
     const decryptedData = await crypto.subtle.decrypt(
       {
-        name: "AES-CBC",
-        iv: new Uint8Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
-      }, // Ensure iv is in the correct format (Uint8Array)
+        name: "AES-GCM",
+        iv: iv,
+      },
       cryptoKey,
-      data,
+      ciphertext
     );
 
-    // Return the decrypted data
-    return {
-      data: decryptedData, // The decrypted ArrayBuffer
-    };
+    return { data: decryptedData };
   } catch (error) {
-    console.error("Error during AES-CBC decryption:", error);
+    console.error("Error during AES-GCM decryption:", error);
     throw new Error("Decryption failed");
   }
 };

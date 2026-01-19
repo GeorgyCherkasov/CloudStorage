@@ -5,7 +5,6 @@ import { Provider } from "react-redux";
 
 const root = createRoot(document.getElementById("root")!);
 
-// Render the App component to the DOM
 root.render(
   <Provider store={store}>
     <App />

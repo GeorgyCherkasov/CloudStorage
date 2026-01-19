@@ -1,10 +1,4 @@
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "@radix-ui/react-dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger, } from "@radix-ui/react-dropdown-menu";
 import DropdownTriggerPseudoButton from "@/components/disk/fileList/actions/DropdownTriggerPseudoButton";
 import DefaultButton from "@/components/ui/button/DefaultButton";
 import { Trash2 } from "lucide-react";
@@ -16,47 +10,63 @@ import { classTools } from "@/utils/classTools";
 import { uiStrings } from "@/utils/translate";
 
 type subProps = {
-  file: IFile;
-  refProp?: RefObject<HTMLDivElement | null>;
-  className?: string;
+    file: IFile;
+    refProp?: RefObject<HTMLDivElement | null>;
+    className?: string;
 };
 
 const ActionsDropdown: FC<subProps> = ({ refProp, file, className }) => {
-  const dispatch = useAppDispatch();
-  const deleteClickHandler: MouseEventHandler = e => {
-    e.stopPropagation();
-    dispatch(deleteFile(file));
-  };
+    const dispatch = useAppDispatch();
 
-  return (
-    <DropdownMenu
-      onOpenChange={open => {
-        if (open) {
-          refProp?.current?.classList.remove("hidden");
-        } else {
-          refProp?.current?.classList.add("hidden");
-        }
-      }}>
-      <DropdownMenuTrigger className={classTools("outline-0", className)}>
-        <DropdownTriggerPseudoButton />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        className="rounded-[10px] mt-1 p-2 text-center
-                      border-[#A5D9E3] border-2
-                      shadow-2xl
-                      bg-gradient-to-t
-                    from-[#212121] 0%
-                    via-[#2b2b2b] 53%
-                    to-[#292929] 100%">
-        <DropdownMenuLabel>{uiStrings.actions}</DropdownMenuLabel>
-        <DropdownMenuItem className="outline-0">
-          <DefaultButton text={uiStrings.delete} onClick={deleteClickHandler}>
-            <Trash2 color="#A5D9E3" />
-          </DefaultButton>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
+    const deleteClickHandler: MouseEventHandler = e => {
+        e.stopPropagation();
+        dispatch(deleteFile(file));
+    };
+
+    return (
+        <DropdownMenu
+            onOpenChange={open => {
+                if (open) {
+                    refProp?.current?.classList.remove("hidden");
+                } else {
+                    refProp?.current?.classList.add("hidden");
+                }
+            }}
+        >
+            <DropdownMenuTrigger className={classTools("outline-none", className)}>
+                <DropdownTriggerPseudoButton />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+                sideOffset={6}
+                className="
+          min-w-[160px]
+          bg-[#171717] border border-white/8 rounded-xl shadow-xl shadow-black/35
+          py-1.5 px-1 text-sm backdrop-blur-sm
+          data-[side=top]:animate-slide-down
+          data-[side=bottom]:animate-slide-up
+          data-[side=left]:animate-slide-right
+          data-[side=right]:animate-slide-left
+        "
+            >
+                <DropdownMenuLabel className="px-3 py-1.5 text-xs font-normal text-gray-400 uppercase tracking-wider">
+                    {uiStrings.actions}
+                </DropdownMenuLabel>
+                <DropdownMenuItem className="outline-none cursor-pointer p-0">
+                    <DefaultButton
+                        text={uiStrings.delete}
+                        onClick={deleteClickHandler}
+                        className="
+              w-full justify-start gap-2.5 text-red-400/90
+              hover:text-red-300 hover:bg-white/5 px-3 py-2
+              transition-all duration-150 rounded-lg
+            "
+                    >
+                        <Trash2 size={16} />
+                    </DefaultButton>
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
 };
 
 export default ActionsDropdown;
